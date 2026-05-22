@@ -1,0 +1,815 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch Lern-Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080f;
+  --bg-soft: #0b0d1c;
+  --surface: #11131f;
+  --surface-soft: #171a2d;
+  --border: #232740;
+  --border-soft: #1f2132;
+  --text: #e7e5f1;
+  --text-muted: #7b7d9b;
+  --text-soft: #afb0c6;
+  --accent-1: #e94560;
+  --accent-2: #f5a623;
+  --accent-3: #4ecca3;
+  --radius: 18px;
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Crimson Pro', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; background: radial-gradient(circle at top, rgba(233,69,96,0.1), transparent 35%), linear-gradient(180deg, #08111f 0%, #06070f 100%); color: var(--text); font-family: var(--sans); }
+body { overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+button, a { font: inherit; }
+button { border: none; background: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid rgba(255,255,255,0.35); outline-offset: 2px; }
+nav { position: sticky; top: 0; z-index: 100; backdrop-filter: blur(18px); background: rgba(7,8,15,0.92); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 16px; padding: 12px 20px; flex-wrap: wrap; }
+.logo { display: flex; align-items: baseline; gap: 8px; font-family: var(--serif); font-size: 1.2rem; letter-spacing: -0.03em; }
+.logo strong { font-weight: 600; }
+.logo .mark { color: var(--accent-1); font-weight: 700; }
+.nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nav-button { color: var(--text-soft); padding: 10px 14px; border-radius: 12px; transition: background 0.2s, color 0.2s; cursor: pointer; }
+.nav-button:hover, .nav-button.active { color: var(--text); background: rgba(255,255,255,0.08); }
+.nav-end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.badge-pill { font-family: var(--mono); font-size: 0.75rem; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: var(--text-muted); }
+.badge-pill.live { color: var(--accent-2); border-color: rgba(245,166,35,0.35); background: rgba(245,166,35,0.1); }
+.page-wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
+.page { display: none; }
+.page.active { display: block; }
+.section { margin-bottom: 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.card-soft { background: var(--surface-soft); }
+.section-title { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+.section-title::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+.row-grid { display: grid; gap: 16px; }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-responsive { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.small-text { color: var(--text-muted); font-size: 0.82rem; }
+.button-primary { border-radius: 12px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #07080f; font-weight: 700; padding: 10px 16px; cursor: pointer; transition: transform 0.2s, opacity 0.2s; }
+.button-primary:hover { transform: translateY(-1px); opacity: 0.95; }
+.button-secondary { border-radius: 12px; background: rgba(255,255,255,0.05); color: var(--text); padding: 10px 16px; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; }
+.button-secondary:hover { background: rgba(255,255,255,0.1); }
+.toast-wrap { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 200; }
+.toast { background: rgba(15,17,29,0.95); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.4); color: var(--text); font-family: var(--mono); font-size: 0.84rem; animation: slideIn 0.25s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.hero-panel { display: grid; grid-template-columns: 1fr 280px; gap: 18px; align-items: stretch; }
+.hero-card { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.hero-card h1 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.02; margin: 0; }
+.hero-card p { line-height: 1.7; color: var(--text-soft); font-size: 0.98rem; }
+.hero-stats { display: grid; gap: 12px; }
+.hero-stat { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.06); }
+.hero-stat strong { display: block; font-family: var(--serif); font-size: 1.8rem; line-height: 1; }
+.card-accent { border-top: 4px solid var(--accent-1); }
+.progress-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3)); transition: width 0.5s ease; }
+.stats-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-card { border-radius: 20px; padding: 22px; border: 1px solid rgba(255,255,255,0.08); background: var(--surface); }
+.stat-card span { display: block; margin-top: 8px; color: var(--text-muted); font-size: 0.82rem; }
+.feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.feature-card .feature-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.feature-card .feature-title { font-family: var(--serif); font-size: 1.05rem; margin: 0; }
+.feature-card .feature-body { padding: 18px; }
+.badge-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.badge-chip { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,0.04); color: var(--text-soft); font-family: var(--mono); font-size: 0.79rem; }
+.badge-chip.unlocked { color: var(--text); background: rgba(78,204,163,0.13); border: 1px solid rgba(78,204,163,0.22); }
+.side-panel { display: grid; gap: 16px; }
+.side-panel .card { padding: 18px; }
+.goal-ring { position: relative; width: 62px; height: 62px; }
+.goal-ring svg { transform: rotate(-90deg); }
+.goal-ring circle { fill: none; stroke-width: 6; }
+.goal-ring .track { stroke: rgba(255,255,255,0.08); }
+.goal-ring .fill { stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+.goal-ring .center { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); font-size: 0.95rem; }
+.heat-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.heat-cell { aspect-ratio: 1; border-radius: 12px; background: rgba(255,255,255,0.04); display: grid; place-items: center; color: var(--text-muted); font-family: var(--mono); font-size: 0.7rem; }
+.heat-cell.active { background: linear-gradient(180deg, rgba(78,204,163,0.15), rgba(78,204,163,0.28)); color: var(--text); }
+.heat-cell.today { border: 1px solid rgba(245,166,35,0.35); }
+.course-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.course-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: min(250px,100%); padding: 18px; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+.course-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.1); }
+.course-card.active { border-color: rgba(78,204,163,0.45); box-shadow: 0 0 0 1px rgba(78,204,163,0.08); }
+.course-card .course-meta { font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); margin-bottom: 8px; }
+.course-card .course-title { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 12px; }
+.course-card .course-progress { display: grid; gap: 8px; }
+.course-card .progress-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-soft); }
+.course-card .course-progress .progress-bar { height: 6px; }
+.week-block { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); margin-bottom: 10px; }
+.week-summary { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; padding: 16px 18px; cursor: pointer; }
+.week-summary:hover { background: rgba(255,255,255,0.03); }
+.week-label { display: flex; flex-direction: column; gap: 4px; }
+.week-label strong { font-family: var(--serif); font-size: 1rem; }
+.week-details { color: var(--text-muted); font-size: 0.82rem; }
+.week-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); font-family: var(--mono); font-size: 0.78rem; }
+.week-content { display: none; padding: 0 18px 18px; }
+.week-content.open { display: block; }
+.video-row { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; }
+.video-row:last-child { border-bottom: none; }
+.video-thumb { position: relative; border-radius: 14px; overflow: hidden; min-width: 96px; min-height: 60px; background: rgba(255,255,255,0.04); }
+.video-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.video-play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); display: grid; place-items: center; opacity: 0; transition: opacity 0.2s; }
+.video-row:hover .video-play-overlay { opacity: 1; }
+.video-icon { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.17); display: grid; place-items: center; color: #fff; }
+.video-info { min-width: 0; }
+.video-title { font-family: var(--serif); font-size: 0.96rem; margin-bottom: 6px; line-height: 1.3; }
+.video-meta { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+.video-progress { margin-top: 10px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.video-progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-1), var(--accent-3)); transition: width 0.4s ease; }
+.video-actions { display: inline-flex; gap: 8px; align-items: center; }
+.video-actions a, .video-actions button { border-radius: 10px; padding: 8px 11px; background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid rgba(255,255,255,0.08); text-decoration: none; cursor: pointer; font-family: var(--mono); font-size: 0.78rem; }
+.video-actions a:hover, .video-actions button:hover { background: rgba(255,255,255,0.08); }
+.video-row.completed { opacity: 0.72; }
+.video-row .done-pill { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; background: rgba(78,204,163,0.14); color: var(--accent-3); border-radius: 999px; font-size: 0.78rem; }
+.modal-backdrop { display: none; position: fixed; inset: 0; z-index: 250; backdrop-filter: blur(12px); background: rgba(4,6,14,0.82); align-items: center; justify-content: center; padding: 18px; }
+.modal-backdrop.open { display: flex; }
+.modal-card { width: min(900px, 100%); border-radius: 22px; overflow: hidden; background: #07080f; box-shadow: 0 28px 90px rgba(0,0,0,0.5); }
+.modal-header { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 20px; background: #090b16; }
+.modal-title { font-family: var(--serif); font-size: 1rem; line-height: 1.2; margin: 0; color: var(--text); }
+.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-actions button, .modal-actions a { padding: 10px 14px; border-radius: 14px; font-family: var(--mono); font-size: 0.78rem; background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid rgba(255,255,255,0.08); cursor: pointer; text-decoration: none; }
+.modal-actions button:hover, .modal-actions a:hover { background: rgba(255,255,255,0.1); }
+.modal-body { position: relative; padding-top: 56.25%; background: #000; }
+.modal-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.modal-footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 20px; background: #090b16; }
+.modal-footer .modal-meta { font-family: var(--mono); color: var(--text-muted); font-size: 0.8rem; }
+.modal-footer .progress-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-step { padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid rgba(255,255,255,0.08); cursor: pointer; font-family: var(--mono); font-size: 0.8rem; }
+.modal-step.done { background: rgba(78,204,163,0.18); color: var(--accent-3); }
+.modal-note { font-size: 0.8rem; color: var(--text-soft); }
+.page-empty { border: 2px dashed rgba(255,255,255,0.12); border-radius: var(--radius); padding: 40px 28px; text-align: center; color: var(--text-soft); }
+.page-empty h2 { margin: 0 0 12px; font-family: var(--serif); font-size: 1.4rem; }
+.page-empty p { margin: 0; line-height: 1.8; }
+@media (max-width: 1024px) { .hero-panel { grid-template-columns: 1fr; } .nav-end { width: 100%; justify-content: flex-start; } .nav-links { flex: 1 1 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 6px; } }
+@media (max-width: 820px) { .stats-grid, .grid-2, .grid-3, .grid-responsive { grid-template-columns: 1fr; } .hero-card { min-height: auto; } .course-bar { flex-direction: column; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="mark">Deutsch</span> Lern-Dashboard</div>
+  <div class="nav-links">
+    <button class="nav-button active" data-page="dashboard">Dashboard</button>
+    <button class="nav-button" data-page="courses">Kurse</button>
+    <button class="nav-button" data-page="player">Player</button>
+    <button class="nav-button" data-page="flashcards">Flashcards</button>
+    <button class="nav-button" data-page="vocab">Vokabular</button>
+    <button class="nav-button" data-page="resources">Ressourcen</button>
+  </div>
+  <div class="nav-end">
+    <span id="streakPill" class="badge-pill">✨ Begrüßung</span>
+  </div>
+</nav>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<div class="page-wrap">
+  <section class="page active" id="page-dashboard"></section>
+  <section class="page" id="page-courses"></section>
+  <section class="page" id="page-player"></section>
+  <section class="page" id="page-flashcards"></section>
+  <section class="page" id="page-vocab"></section>
+  <section class="page" id="page-resources"></section>
+</div>
+<div class="modal-backdrop" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <p class="section-title">Video-Lektion</p>
+        <h2 id="modalTitle" class="modal-title">Bereit zum Start?</h2>
+      </div>
+      <div class="modal-actions">
+        <a id="modalYtLink" href="#" target="_blank" rel="noreferrer noopener">YouTube öffnen</a>
+        <button type="button" id="modalCompleteButton">Als abgeschlossen</button>
+        <button type="button" id="modalClose">Schließen</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalPlayerContainer"></div>
+    <div class="modal-footer">
+      <div class="modal-meta" id="modalStatus">Fortschritt: 0%</div>
+      <div class="progress-buttons">
+        <button type="button" class="modal-step" data-pct="25">25%</button>
+        <button type="button" class="modal-step" data-pct="50">50%</button>
+        <button type="button" class="modal-step" data-pct="75">75%</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const STORAGE_KEY = 'de_learning_dashboard';
+const ACHIEVEMENTS = [
+  { id: 'first_lecture', icon: '🎓', label: 'Erste Lektion', description: 'Erste Lektion absolviert' },
+  { id: 'streak_7', icon: '🔥', label: '7 Tage Streak', description: 'Sieben Tage hintereinander gelernt' },
+  { id: 'learn_10', icon: '📚', label: '10 Lektionen', description: 'Zehn Lektionen abgeschlossen' },
+  { id: 'a1_master', icon: '🏅', label: 'A1 abgeschlossen', description: 'Den A1-Kurs beendet' }
+];
+const XP_PER_LEVEL = 200;
+const COURSES = [
+  { id: '109106166', name: 'German I', level: 'A1', label: 'Beginner', accent: '#e94560' },
+  { id: '109106165', name: 'German II', level: 'A2', label: 'Elementary', accent: '#f5a623' },
+  { id: '109106190', name: 'German III', level: 'B1', label: 'Intermediate', accent: '#4ecca3' }
+];
+const A1_VIDEOS = [
+  { week: 1, title: 'Herzlich willkommen!', videoId: 'rnrYlQ9tVKw' },
+  { week: 1, title: 'Wie ist dein Name?', videoId: 'tLyQlQEfy3w' },
+  { week: 1, title: 'Ich trinke gern Kaffee.', videoId: '0IRWNj1sI-k' },
+  { week: 1, title: 'Wir konjugieren die Verben.', videoId: '9UZufvNTb-A' },
+  { week: 2, title: 'A bit of history and ZAHLEN', videoId: 'o7wdastwlcw' },
+  { week: 2, title: 'Verben, W-Fragen, Ja-Nein Fragen, Imperativ', videoId: '4IHerf6UNZE' },
+  { week: 2, title: 'das Alphabet, die Woche, das Jahr', videoId: 'JRrdMQBHuEM' },
+  { week: 2, title: 'Was sind deine Hobbys? Formular ausfüllen', videoId: 'tYbLxiNWkkI' },
+  { week: 3, title: 'Mein Lehrbuch | Meine persönlichen Daten', videoId: 'XucOrh6UdHg' },
+  { week: 3, title: 'Mein Arbeitsbuch', videoId: '7GBgHfGh1f4' },
+  { week: 3, title: 'Wir beginnen Lektion 3', videoId: '9fw_2YYtkfc' },
+  { week: 3, title: 'Wir lesen Lektion 3', videoId: 'oUYJOe4oRRo' },
+  { week: 4, title: 'Kein | Unregelmäßige Verben | Ein Lied', videoId: 'ae2ccrRuFgs' },
+  { week: 4, title: 'Wer ist das? | ich-mein; du-dein.', videoId: 'Bul2vmvuces' },
+  { week: 4, title: 'Lektion 4 Guten Appetit!', videoId: '7yzGZZLjZeM' },
+  { week: 4, title: 'Das Essen | Some revision', videoId: 'JZoHJOqv2iE' },
+  { week: 5, title: 'mag oder möchte | der Akkusativ', videoId: 'aOvDUwMuHKE' },
+  { week: 5, title: 'Ein Lesetext | die Uhr', videoId: 'hoDhThvzyLI' },
+  { week: 5, title: 'die Uhrzeit | trennbare Verben', videoId: 'aKdZ_pgpPgE' },
+  { week: 5, title: 'Familie und Possessiv', videoId: '2CivFAGnWsQ' },
+  { week: 6, title: 'Wir machen Lektion 6 | Ordinalzahlen', videoId: 't6WcEIf28Kg' },
+  { week: 6, title: 'Wie feierst du deinen Geburtstag?', videoId: 'Irzph_SYgI0' },
+  { week: 6, title: 'der Akkusativ | ein Würfelspiel', videoId: '8ZUxOaNljOI' },
+  { week: 6, title: 'das Kaffeehaus | die Kneipe | der Biergarten', videoId: '02NmTuJdKX4' },
+  { week: 7, title: 'Lektion 6: Freizeitprogramm', videoId: 'GmltkWQQbEY' },
+  { week: 7, title: 'Sprache, Bundesländer, Städte | Wir beginnen Lektion 7.', videoId: 'JDV0qT2ayBk' },
+  { week: 7, title: 'Akkusativ-Dativ | Annika im Büro | Wir machen Kaffee.', videoId: 'kK-0kIlr5wM' },
+  { week: 7, title: 'Lektion 7 -- formeller Brief', videoId: 'ByCw6o8jsuk' },
+  { week: 7, title: 'Wie lernst du Deutsch? Wir hören ein deutsches Lied.', videoId: 'UsMhwfmn6Y4' },
+  { week: 8, title: 'Wir lernen die Präpositionen', videoId: 'SqxvbEyWw3c' },
+  { week: 8, title: 'Hörverständnis | Wir beginnen Lektion 8.', videoId: 'OtVjDo-xo-k' },
+  { week: 8, title: 'Lektion 8 -- Haus-Wohnung-Möbel-Geräte', videoId: 'm3Z9AYBNxB4' },
+  { week: 8, title: 'Extra Lecture on Modal Verbs', videoId: 'XydUurLvaf0' },
+  { week: 9, title: 'Eine E-Mail schreiben | Eine Wohnung beschreiben', videoId: 'hYBB4RmDZtM' },
+  { week: 9, title: 'Warum ist die Miete so hoch? | Vorteile und Nachteile', videoId: 'b_6HTSmMGMk' },
+  { week: 9, title: 'Die neue Wohnung -- Was ist wo? | Wechselpräpositionen', videoId: 'xGq4cmuzBls' },
+  { week: 10, title: 'gefallen, gehören, passen, schmecken', videoId: 'IzKIIUqex28' },
+  { week: 10, title: 'Lektion 9 | Wir lernen das Perfekt.', videoId: 'Q1zHcyl0z4U' },
+  { week: 10, title: 'Lektion 9 | Wir üben das Perfekt.', videoId: 'iH9hrE4BGrg' },
+  { week: 10, title: 'Was hast du in den Ferien gemacht?', videoId: 'hsKelc3Vyec' },
+  { week: 11, title: 'Lektion 9 | Die Jobsuche', videoId: 'LkPSxODa1QY' },
+  { week: 11, title: 'Lektion 9 | Telefongespräche', videoId: 'h4YmtMa7Coo' },
+  { week: 11, title: 'Im Kaufhaus | Welche/Diese', videoId: 'pusoAa5jz34' },
+  { week: 12, title: 'Lektion 11 | Körper und Gesundheit', videoId: 'rQnCXTgwUds' },
+  { week: 12, title: 'Gesund und munter | Wir machen Lektion 11 zu Ende.', videoId: 'QeRK1xRJj_g' },
+  { week: 12, title: 'Ab in den Urlaub | Wir machen Lektion 12.', videoId: 'zk5N-tOpTt4' },
+  { week: 13, title: 'Live Session 10-10-2024', videoId: 'LJCgLiWv9X8' },
+  { week: 13, title: 'Live Session 11-10-2023', videoId: 'AnAe6It837A' },
+  { week: 13, title: 'Live Session 25-08-2021', videoId: 'p9C6XmioVbA' },
+  { week: 13, title: 'Live Session 22-02-2021', videoId: 'Fqz3Nlaqlg4' },
+  { week: 13, title: 'Live Session 11-11-2020', videoId: 'vrtkzVTG8KA' },
+  { week: 13, title: 'Live Session 06-11-2019', videoId: 'uW24WtQQG-8' },
+  { week: 13, title: 'Live Session 26-08-2019', videoId: 'Vmk2u_ps8Io' },
+  { week: 13, title: 'Live Session 28-03-2022', videoId: 'rC-mSclMseg' },
+  { week: 13, title: 'Live Session 12-04-2024', videoId: 'UiG-809zqeQ' }
+];
+const A2_RAW = [
+  ["Introduction - German II","lSSq9MZD3f8",1],["Was möchten Sie dieses Semester machen","BDgnfeMtDj4",1],["Wiederholung Dativ und Präpositionen","fY4h9UI9F2I",1],
+  ["Wir lernen das Perfekt","KZFkCNUKd0g",1],["Wir üben das Perfekt","18o7Mm_JIAc",1],["Was hast du in den Ferien gemacht?","BddHMiWiq_Q",1],
+  ["Farben und Kleidung","PuEaVk1k_xE",2],["Wir lernen Präpositionen.","_PRND2k4zPM",2],["Wir üben Präpositionen.","RQd6rajhyAI",2],
+  ["Präpositionen Akkusativ oder Dativ?","FHwW0UhqUfc",2],["Was bringt mir der Postbote?","3qtVfTEMxnk",2],["Gesundheit: Was fehlt Ihnen?","_3m-tQt5rfY",2],
+  ["Jeder für sich","HO_Yv27xmZQ",2],["Reflexiv - Akkusativ oder Dativ?","0OvsuV3wBnA",2],["Lektion 1 und Witze und Faust","gyPQoEo9sgA",3],
+  ["Lektion 2, Präteritum von Modalverben, Ordinalzahlen","_W7GKa7brlg",3],["Lektion 2; Detour -- Was ist Geschichte? Basic Tenses","swldUFL1j0w",3],["Was hast du nach der Schule gemacht?","EhTlxXHeW3o",3],
+  ["Lektion 3: Welche Medien hast du gestern benutzt?","F2VzVQbAkSQ",3],["Komparativ und Superlativ","UhYNOiu-ylw",4],["dass-Sätze","pX9Vhiv0DQI",4],
+  ["Wir wiederholen Komparativ und Superlativ","w9Fu4HW8t_0",4],["Imperativ mit 'du' und 'ihr'","MJp0_mvQiSs",4],["Wir machen Lektion 5.","lwZ-RLCMN3Y",5],
+  ["Adjektivdeklination","xvQGTLmqfMA",5],["Lektion 6 Verkehr und Verkehrsmittel","klB_UwJN4PI",5],["Welche Verkehrsmittel benutzt du? Indirekte Fragesätze","2LMQBxTfEt4",5],
+  ["Lektion 6 -- Aufgaben 4 und 6","r5Xz2dBb1iU",5],["Lektion 7 -- Es geht ums Lernen.","G1UQ1FoC_aM",6],["Was hast du wann gelernt?","q49R9loi2Qo",6],
+  ["Probleme beim Lernen Verben mit dem Dativ","VmLSbgNgRcM",6],["Welche Probleme hast du beim Lernen?","vtUWNw1KZFY",6],["Perfekt von untrennbaren Verben Wie löse ich meine Probleme beim Lernen?","TSqjFtTtB_w",6],
+  ["Ratschläge mit sollten Sprache und Berufe Wir lesen vor. (Lektion 7)","gJZOgBmmvZE",7],["Exkurs ins Absurde! Generationenprojekte (Lektion 7)","NXrrVidYl1o",7],["Generationenprojekte - wir hören die Texte.","sn0Jry4aCA4",7],
+  ["Welche Sportart möchtest du ausprobieren? deshalb, trotzdem","5EwUsu08o2g",7],["Wiederholung Lektion 7 Wir machen mit Lektion 8 weiter.","zDczswlTlnE",8],["Wofür entscheiden sich Sandra und Conny? Fragewort WO + Präposition","kuAd0vVMpMA",8],
+  ["Alles über Fragewörter: mit und ohne Präpositionen","-ZCN9MhAzRA",8],["Eine Stadt entdecken Wir beginnen Lektion 9.","cdpXEkn4eYw",9],["Lektion 9 Interessante Häuser und Wohnungen","Nq8npZeyM9s",9],
+  ["Lektion 9 Die lieben Nachbarn","TMQimWISxHc",9],["Lektion 9 Höfliche Bitte wenn und als","ciRlPlx1_w4",9],["Lektion 9 Wir üben als und wenn. Sätze und Wortgruppen","QoCeGxJNIZY",9],
+  ["Die Deutschen und ihre Haustiere","yiHUL09oyhQ",10],["Wir beginnen Lektion 10 Der Superlativ","uBpEd97lsrg",10],["Welche/r/s und Was für ein/e...","QrkCJgUtPMc",10],
+  ["Lektion 10 etwas, man, niemand, jemand...","fB-2eHJI7jg",10],["Der Relativsatz Wir machen Lektion 10 zu Ende.","V_YfsA0cMQI",10],["Wir machen Lektion 11. K 2 - Verben und W-Fragen mit Präpositionen","6fa0FErhQl4",11],
+  ["Lektion 12 Wir sind mit unserem Kurs fertig!","TTYcROE4AFI",12],["Live Session 09-10-2024","JEPHiWbMpMY",13],["Live Session 12-10-2023","rwWn8OCntEo",13],
+  ["Live Session 25-08-2021","PwTuQxL_qRU",13],["Live Session 22-02-2021","acnRIpWxa3k",13],["Live Session 12-11-2020","AKdT15JJdGM",13],
+  ["Live Session 06-11-2019","NqXkgWdd2bc",13],["Live Session 28-08-2019","up7IMVMMTKk",13],["Live Session 29-03-2022","53tSq5cX2cU",13],
+  ["Live Session 12-04-2024","nKrW4yVkG7c",13]
+];
+const B1_RAW = [
+  ["GUTE REISE. Reisen, Ferien und Urlaub","m2k_hQxIkkc",1],["Infinitiv mit zu","bn4-oTtrUY4",1],["Wir lernen das Verb lassen","ptT1crkzOnc",1],["Das Verb lassen / Über eine Reise sprechen und schreiben","uqvNNf_oWPM",1],
+  ["WIR MACHEN LEKTION 1 ZU ENDE","HoZdmasD3w0",2],["WIR SPRECHEN ÜBER VORLIEBEN UND ABNEIGUNGEN","ezccmlgZ238",2],["MEIN LIEBLINGSURLAUB","ZTAvVCbK_2o",2],["Wir beginnen mit Kapitel 2","011z9hoL-xU",2],
+  ["Kapitel 2. WIR LERNEN DIE KONNEKTOREN","Ha1-kM7iINw",2],["DER GENITIV","Dh_8o_qm1tU",2],["Der Genitiv -- Die Präpositionen wegen und trotz","Rr051feohxs",3],
+  ["Wir machen Lektion 3.","W9FCvcFhzw4",3],["Das Präteritum","CMT09K7RMXw",3],["Technik im Alltag","NMWxDKgU35c",3],["Die Präpositionen vor, nach und während.","wMPWpJ6CbEE",3],
+  ["Neue Technologien - Eine Meinung","aaQD6YCjZ7M",4],["Wir üben Konnektoren. Wir beginnen mit Lektion 4","8JAndlLOzzM",4],["Wir machen mit Lektion 4 weiter","yWFOWe_t9h4",4],["Wir lernen das Präteritum und den Konjunktiv 2","U8_fmoHk6Xw",4],
+  ["Verben mit Präpositionen - Lektion 4","J5S4i5XEW7g",4],["Wir machen Lektion 4 zu Ende.","EprqObsQpMI",4],["Was bedeutet Glück für mich?","lzSMZK67YZo",4],["Umweltfreundlich? Wir machen Lektion 5","JE8VdZ6k9T0",4],
+  ["Glücklich sein und umweltfreundlich leben. Lektion 5","n3Ldb_0gw6Q",5],["Wir wiederholen Adjektiv- und n-Deklination","VSW2TWQIYUY",5],["Umweltschutz und Tierschutz. Lektion 5 zu Ende.","TV0U5KnYt58",5],["Wir bereiten uns auf eine Präsentation vor.","EXCu8_z5FzI",5],
+  ["Relativsatz 1","c21XLg99BSw",5],["Relativsatz 2. Und wir lesen eine kleine Geschichte.","73MuYYmkHHE",5],["Zukunftszeichen und Vorsätze fürs neue Jahr: Futur I.","v6x_FLvAjeI",6],["Relativsatz - eine Wiederholung | Zukunft: Hamburg 2030","D7BORacWAzY",6],
+  ["Was kann ich für die Umwelt tun? (I)","UaT0efBdwRM",6],["Was kann ich für die Umwelt tun? (II)","Xro-D2V299k",6],["Was kann ich für die Umwelt tun? (III)","xCOUzP1JuHU",6],["Kleines Städe-Quiz","9SoooL2y4rs",6],
+  ["Was kann ich für die Umwelt tun? (IV)","aSXTnFAviMw",7],["Wir lernen und üben das Plusquamperfekt.","CcZegiqU5Yk",7],["Wir beginnen mit Kapitel 7.","VOIMdSmJvYs",7],["Thema Beziehungskisten. Temporale Nebensätze.","FGI5vkESUGM",7],
+  ["Wir üben temporale Nebensätze.","WYzBgs2JFeA",7],["Berühmte Paare. Kapitel 7 zu Ende.","qZuQGaqzPzQ",7],["Wir beginnen mit Kapitel 8.","I66vy3y3f0c",8],["Im Krankenhaus. brauchen + zu | dass Sätze","NVfg-5_VqoQ",8],
+  ["Wir wiederholen und üben das Reflexiv.","dgA9Mh6N6Pk",8],["Wofür interessierst du dich? | Kapitel 8 zu Ende.","NYkKSdL5BZg",8],["Hotel Mama. Präsentationen (I)","NYkKSdL5BZg",8],["Hotel Mama. Präsentationen (II)","7MyXKFDLSNE",8],
+  ["Präsentationen zum Thema Hotel Mama (III)","iN_6r0fNUkg",9],["Ergänzung der Adjektivdeklination. Kapitel 9.","yYQD3YNSV6Q",9],["Präsentationen Hotel Mama (IV)","ZmopX0cdRpI",9],["Wir sehen einen Film zum Thema Hotel Mama.","gy3bQCEM4pQ",9],
+  ["Stellung von nicht im Satz. Volkslieder","l1n2ttvSynQ",9],["Wir lernen das Passiv.","D4gI4EUHWU0",9],["Wir lernen und üben das Passiv.","TDqCdo35A6Y",10],["Wir üben das Passiv. (II) | Genitiv-Präpositionen","g99SZFDDNf8",10],
+  ["Adjektivdeklination - Wiederholung | Kapitel 11","Ul9iAC-jzWs",10],["Kapitel 11: Adjektiv als Nomen | Sprichwörter","bwu2zuXKyng",10],["Kapitel 11: Städterankings | Relativsätze","5mEq2kZLbW0",10],["Kapitel 11 zu Ende. Sätze mit je...desto","SZb6ER3kMSI",10],
+  ["Kapitel 12: Partizip 2 und Partizip 1","JeI3DXu5mhc",11],["Wir lernen und üben das Passiv.","kXxkvElSfHs",11],["Kapitel 12: Globalisierung und Gewissensfragen","3ivzKnZfhd4",11],["Präsentationen: Stadt oder Land? (I)","yOUQEaAoomY",11],
+  ["Kapitel 12: Die Fuggerei in Augsburg","47X2fa5HBZU",11],["Präsentationen: Stadt oder Land? (II)","aAr-ipWnqn8",12],["Präsentationen: Stadt oder Land? (III)","d7JBJjPRuPM",12],["Präsentationen: Stadt oder Land? (IV)","u4omcWeTDWo",12],
+  ["Präsentationen: Stadt oder Land? (V) | Blogbeitrag","d4FgyKr6Sxk",12],["Informellen Brief schreiben. Kurs ist zu Ende.","OuKQl04yCTU",12],["Live Session 09-10-2024","bo8OSvH9kuU",13],["Live Session 13-10-2023","jF6HU3f9uXE",13],
+  ["Live Session 30-03-2022","sJ3987Ypxzk",13],["Live Session 08-04-2024","4o1nPdmUH4o",13]
+];
+function groupWeeks(data) {
+  const map = new Map();
+  data.forEach(item => {
+    if (!map.has(item.week)) map.set(item.week, []);
+    map.get(item.week).push({ title: item.title, videoId: item.videoId });
+  });
+  return Array.from(map.entries()).map(([week, videos]) => ({ week, title: `Woche ${week}`, topics: `Kursinhalte`, videos }));
+}
+const SYLLABI = {
+  '109106166': { weeks: groupWeeks(A1_VIDEOS) },
+  '109106165': { weeks: groupWeeks(A2_RAW.map(([title, id, week]) => ({ title, videoId: id, week }))) },
+  '109106190': { weeks: groupWeeks(B1_RAW.map(([title, id, week]) => ({ title, videoId: id, week }))) }
+};
+const STATE = {
+  streak: 0,
+  lastActive: null,
+  lastStreakDate: null,
+  xp: 0,
+  todayVideos: [],
+  achievements: [],
+  activityDays: [],
+  lastVideo: null,
+  watched: {}
+};
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) Object.assign(STATE, JSON.parse(raw));
+  } catch (error) {
+    console.warn('State load failed', error);
+  }
+  rolloverDay();
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (error) { console.warn('State save failed', error); }
+}
+function rolloverDay() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (STATE.lastActive && STATE.lastActive !== today) {
+    STATE.todayVideos = [];
+  }
+  STATE.lastActive = today;
+  saveState();
+}
+function getVideoState(id) {
+  return STATE.watched[id] || { pct: 0, completed: false, resumeAt: 0, lastSeen: null };
+}
+function setVideoState(id, values) {
+  const current = getVideoState(id);
+  const updated = { ...current, ...values, lastSeen: Date.now() };
+  STATE.watched[id] = updated;
+  saveState();
+  return updated;
+}
+function computeCourseProgress(courseId) {
+  const videos = SYLLABI[courseId]?.weeks.flatMap(w => w.videos) || [];
+  const done = videos.filter(v => getVideoState(v.videoId).completed).length;
+  return { total: videos.length, done, pct: videos.length ? Math.round((done / videos.length) * 100) : 0 };
+}
+function getAllVideos() {
+  return COURSES.flatMap(c => SYLLABI[c.id]?.weeks.flatMap(w => w.videos) || []);
+}
+function getNextVideo(courseId) {
+  return (SYLLABI[courseId]?.weeks.flatMap(w => w.videos) || []).find(v => !getVideoState(v.videoId).completed) || null;
+}
+function getMostRecentContinue() {
+  const candidates = getAllVideos().map(video => ({ video, state: getVideoState(video.videoId) }))
+    .filter(item => item.state.pct > 0 && !item.state.completed)
+    .sort((a, b) => (b.state.lastSeen || 0) - (a.state.lastSeen || 0));
+  if (candidates.length) return candidates[0];
+  for (const course of COURSES) {
+    const next = getNextVideo(course.id);
+    if (next) return { video: next, state: getVideoState(next.videoId) };
+  }
+  return null;
+}
+function showToast(message, type = 'default') {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  if (type === 'success') toast.style.borderColor = '#4ecca3';
+  if (type === 'xp') toast.style.borderColor = '#f5a623';
+  const container = document.getElementById('toastWrap');
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3200);
+}
+function getLevel(xp) {
+  return Math.floor(xp / XP_PER_LEVEL) + 1;
+}
+function getLevelProgress(xp) {
+  return ((xp % XP_PER_LEVEL) / XP_PER_LEVEL) * 100;
+}
+function addXP(amount) {
+  STATE.xp += amount;
+  saveState();
+}
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (STATE.lastStreakDate === today) return;
+  if (STATE.lastStreakDate === yesterday) {
+    STATE.streak += 1;
+  } else {
+    STATE.streak = 1;
+  }
+  STATE.lastStreakDate = today;
+  saveState();
+}
+function markActivity() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!STATE.activityDays.includes(today)) {
+    STATE.activityDays.push(today);
+    if (STATE.activityDays.length > 30) STATE.activityDays.shift();
+    saveState();
+  }
+}
+function unlockAchievement(id) {
+  if (!STATE.achievements.includes(id)) {
+    STATE.achievements.push(id);
+    saveState();
+    const achievement = ACHIEVEMENTS.find(a => a.id === id);
+    if (achievement) showToast(`${achievement.icon} ${achievement.label} freigeschaltet`, 'success');
+  }
+}
+function checkAchievements() {
+  const totalDone = getAllVideos().filter(v => getVideoState(v.videoId).completed).length;
+  if (totalDone >= 1) unlockAchievement('first_lecture');
+  if (STATE.streak >= 7) unlockAchievement('streak_7');
+  if (totalDone >= 10) unlockAchievement('learn_10');
+  if (computeCourseProgress('109106166').pct === 100) unlockAchievement('a1_master');
+}
+function getWeeklyHeat() {
+  const labels = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(Date.now() - (6 - i) * 86400000);
+    const id = date.toISOString().slice(0, 10);
+    return { label: labels[date.getDay()], active: STATE.activityDays.includes(id), today: i === 6 };
+  });
+}
+function renderNav() {
+  document.querySelectorAll('.nav-button').forEach(button => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.page;
+      document.querySelectorAll('.nav-button').forEach(btn => btn.classList.toggle('active', btn === button));
+      showPage(target);
+    });
+  });
+}
+function renderStreakPill() {
+  const pill = document.getElementById('streakPill');
+  if (!pill) return;
+  if (STATE.streak > 0) {
+    pill.textContent = `🔥 ${STATE.streak} Tage`;
+    pill.classList.add('live');
+  } else {
+    pill.textContent = `✨ ${STATE.xp} XP`;
+    pill.classList.remove('live');
+  }
+}
+function renderDashboard() {
+  const page = document.getElementById('page-dashboard');
+  const allVideos = getAllVideos();
+  const done = allVideos.filter(v => getVideoState(v.videoId).completed).length;
+  const progress = allVideos.length ? Math.round((done / allVideos.length) * 100) : 0;
+  const continueItem = getMostRecentContinue();
+  const level = getLevel(STATE.xp);
+  const levelPct = getLevelProgress(STATE.xp);
+  page.innerHTML = `
+    <div class="hero-panel section">
+      <div class="hero-card card card-accent">
+        <div>
+          <p class="section-title">Willkommen zurück</p>
+          <h1>Deutsch lernen mit Struktur & Motivation</h1>
+          <p>Verfolge Deinen Fortschritt, sammle XP, halte Deinen Streak und arbeite sicher weiter an Deinen Kursen.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>${STATE.xp}</strong><span>Gesamt-XP</span></div>
+          <div class="hero-stat"><strong>${STATE.streak || 0}</strong><span>Streak Tage</span></div>
+          <div class="hero-stat"><strong>${done}</strong><span>Abgeschlossene Videos</span></div>
+        </div>
+      </div>
+      <div class="side-panel">
+        <div class="card">
+          <div class="section-title">Tagesziel</div>
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div class="goal-ring">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle class="track" cx="32" cy="32" r="24"></circle><circle class="fill" cx="32" cy="32" r="24" stroke="${STATE.todayVideos.length > 0 ? '#4ecca3' : '#f5a623'}" stroke-dasharray="150.8" stroke-dashoffset="${150.8 - Math.min(STATE.todayVideos.length, 1) * 150.8}"></circle></svg>
+              <div class="center">${STATE.todayVideos.length > 0 ? '✓' : '1'}</div>
+            </div>
+            <div>
+              <div style="font-weight:700;">${STATE.todayVideos.length > 0 ? 'Ziel erreicht' : '1 Lektion pro Tag'}</div>
+              <div class="small-text">Lerne heute ${STATE.todayVideos.length > 0 ? 'weiter' : 'eine Lektion'}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Wöchentliche Aktivität</div>
+          <div class="heat-grid">
+            ${getWeeklyHeat().map(cell => `<div class="heat-cell ${cell.active ? 'active' : ''} ${cell.today ? 'today' : ''}">${cell.label}</div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Level</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;"><div><strong>Level ${level}</strong><div class="small-text">${Math.round(levelPct)}% bis Level ${level + 1}</div></div><div>${STATE.xp}</div></div>
+          <div class="progress-bar"><div class="progress-bar-fill" style="width:${levelPct}%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section stats-grid">
+      <div class="stat-card"><strong>${done}</strong><span>Videos abgeschlossen</span></div>
+      <div class="stat-card"><strong>${progress}%</strong><span>Gesamtfortschritt</span></div>
+      <div class="stat-card"><strong>${STATE.achievements.length}</strong><span>Errungenschaften</span></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Weiter lernen</div>
+      <div class="card feature-card">
+        ${continueItem ? `
+          <div class="feature-header"><div>
+            <div class="feature-title">${continueItem.video.title}</div>
+            <div class="small-text">Fortsetzen in ${continueItem.state.completed ? 'einem neuen Video' : 'deiner letzten Lektion'}</div>
+          </div></div>
+          <div class="feature-body" style="display:grid;gap:16px;">
+            <div><strong>Aktueller Fortschritt</strong> ${continueItem.state.pct}%</div>
+            <div class="progress-bar"><div class="progress-bar-fill" style="width:${continueItem.state.pct}%"></div></div>
+            <button class="button-primary" onclick="openLesson('${continueItem.video.videoId}','${continueItem.video.title.replace(/'/g, "\\'")}')">Jetzt weitermachen</button>
+          </div>
+        ` : `
+          <div class="feature-body"><p>Alle Videos wurden abgeschlossen. Öffne einen Kurs, um einen neuen Lernpfad zu starten.</p></div>
+        `}
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">Kurse</div>
+      <div class="row-grid grid-responsive">
+        ${COURSES.map(course => {
+          const progress = computeCourseProgress(course.id);
+          const next = getNextVideo(course.id);
+          return `
+            <div class="card course-card" onclick="switchCourse('${course.id}')">
+              <div class="course-meta" style="color:${course.accent};">${course.level} · ${course.label}</div>
+              <div class="course-title">${course.name}</div>
+              <div class="course-progress">
+                <div class="progress-label"><span>${progress.done}/${progress.total} Lektionen</span><span>${progress.pct}%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width:${progress.pct}%;background:${course.accent};"></div></div>
+              </div>
+              <div class="small-text" style="margin-top:14px;">${next ? `Nächste Lektion: ${next.title}` : 'Kurs abgeschlossen'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">Errungenschaften</div>
+      <div class="card badge-grid">
+        ${ACHIEVEMENTS.map(achievement => `<div class="badge-chip ${STATE.achievements.includes(achievement.id) ? 'unlocked' : ''}"><span>${achievement.icon}</span>${achievement.label}</div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+let selectedCourseId = COURSES[0].id;
+function renderCourses() {
+  const page = document.getElementById('page-courses');
+  page.innerHTML = `
+    <div class="section">
+      <div class="section-title">Kursauswahl</div>
+      <div class="course-bar">
+        ${COURSES.map(course => {
+          const progress = computeCourseProgress(course.id);
+          return `
+            <button class="course-card ${course.id === selectedCourseId ? 'active' : ''}" style="border-top-color:${course.accent};" onclick="switchCourse('${course.id}')">
+              <div class="course-meta" style="color:${course.accent};">${course.level}</div>
+              <div class="course-title">${course.name}</div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:${progress.pct}%;background:${course.accent};"></div></div>
+              <div class="small-text">${progress.done}/${progress.total} Lektionen</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    <div class="section">${renderCourseWeeks()}</div>
+  `;
+}
+function switchCourse(id) {
+  selectedCourseId = id;
+  renderCourses();
+  showPage('courses');
+}
+function renderCourseWeeks() {
+  const course = COURSES.find(item => item.id === selectedCourseId);
+  const weeks = SYLLABI[selectedCourseId].weeks;
+  return weeks.map((week, index) => {
+    const completed = week.videos.filter(video => getVideoState(video.videoId).completed).length;
+    return `
+      <div class="week-block">
+        <div class="week-summary" onclick="toggleWeek(${index})">
+          <div class="week-label"><strong>Woche ${week.week}</strong><span class="week-details">${week.topics}</span></div>
+          <div class="week-badge">${completed}/${week.videos.length} fertig</div>
+        </div>
+        <div class="week-content" id="week-content-${index}">
+          ${week.videos.map(video => {
+            const state = getVideoState(video.videoId);
+            return `
+              <div class="video-row ${state.completed ? 'completed' : ''}" data-video-id="${video.videoId}" onclick="openLesson('${video.videoId}','${video.title.replace(/'/g, "\\'")}')">
+                <div class="video-thumb"><img src="https://img.youtube.com/vi/${video.videoId}/mqdefault.jpg" alt="${video.title}"><div class="video-play-overlay"><span class="video-icon">▶</span></div></div>
+                <div class="video-info"><div class="video-title">${video.title}</div><div class="video-meta">${state.completed ? 'Fertig' : `${state.pct}% gesehen`} · ${course.level}</div><div class="video-progress"><div class="video-progress-fill" style="width:${state.pct}%;"></div></div></div>
+                <div class="video-actions"><a href="https://www.youtube.com/watch?v=${video.videoId}" target="_blank" onclick="event.stopPropagation();">YT</a>${state.completed ? '<span class="done-pill">✓ gemacht</span>' : ''}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function toggleWeek(index) {
+  const content = document.getElementById(`week-content-${index}`);
+  if (!content) return;
+  content.classList.toggle('open');
+}
+function renderPlayerPage() {
+  const page = document.getElementById('page-player');
+  const lastVideo = STATE.lastVideo ? getAllVideos().find(v => v.videoId === STATE.lastVideo) : null;
+  page.innerHTML = lastVideo ? `
+    <div class="section">
+      <div class="section-title">Zuletzt geöffnet</div>
+      <div class="card feature-card">
+        <div class="feature-header"><div><div class="feature-title">${lastVideo.title}</div><div class="small-text">Fortsetzung der letzten Lektion</div></div></div>
+        <div class="feature-body"><button class="button-primary" onclick="openLesson('${lastVideo.videoId}','${lastVideo.title.replace(/'/g, "\\'")}')">Jetzt öffnen</button></div>
+      </div>
+    </div>
+  ` : `
+    <div class="section">
+      <div class="page-empty"><h2>Player bereit</h2><p>Wähle in der Kursübersicht eine Lektion aus, um das Video hier zu starten.</p></div>
+    </div>
+  `;
+}
+function renderFlashcards() {
+  const page = document.getElementById('page-flashcards');
+  page.innerHTML = `
+    <div class="section">
+      <div class="page-empty"><h2>Flashcards</h2><p>Hier werden bald spielerische Karteikarten für Vokabeln und Grammatik verfügbar sein.</p></div>
+    </div>
+  `;
+}
+function renderVocab() {
+  const page = document.getElementById('page-vocab');
+  page.innerHTML = `
+    <div class="section">
+      <div class="page-empty"><h2>Vokabular</h2><p>Ein Abschnitt zum Speichern und Wiederholen von neuen Wörtern erscheint hier.</p></div>
+    </div>
+  `;
+}
+function renderResources() {
+  const page = document.getElementById('page-resources');
+  page.innerHTML = `
+    <div class="section">
+      <div class="page-empty"><h2>Ressourcen</h2><p>Hilfreiche Links, PDFs und Lernhilfen werden an dieser Stelle zusammengefasst.</p></div>
+    </div>
+  `;
+}
+let ytAPIReady = false;
+let ytPlayer = null;
+let currentLessonId = null;
+window.onYouTubeIframeAPIReady = function() { ytAPIReady = true; if (currentLessonId) loadLessonPlayer(currentLessonId); };
+function loadLessonPlayer(videoId) {
+  const container = document.getElementById('modalPlayerContainer');
+  if (!container) return;
+  container.innerHTML = '<div id="yt-player"></div>';
+  if (!ytAPIReady) return;
+  if (ytPlayer) { ytPlayer.destroy(); ytPlayer = null; }
+  const state = getVideoState(videoId);
+  ytPlayer = new YT.Player('yt-player', {
+    videoId,
+    playerVars: { autoplay: 1, modestbranding: 1, rel: 0, start: state.resumeAt || 0, enablejsapi: 1 },
+    events: {
+      onReady: () => { startProgressUpdate(videoId); },
+      onStateChange: event => {
+        if (event.data === YT.PlayerState.PLAYING) startProgressUpdate(videoId);
+        if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) saveProgress(videoId);
+        if (event.data === YT.PlayerState.ENDED) markLessonComplete(videoId);
+      }
+    }
+  });
+}
+let progressTimer = null;
+function startProgressUpdate(videoId) {
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+    const current = ytPlayer.getCurrentTime();
+    const duration = ytPlayer.getDuration();
+    if (!duration) return;
+    const pct = Math.min(100, Math.round((current / duration) * 100));
+    const completed = pct >= 90;
+    setVideoState(videoId, { pct, resumeAt: current, completed: completed ? true : getVideoState(videoId).completed });
+    updateProgressUI(videoId);
+    if (completed) markLessonComplete(videoId);
+  }, 3000);
+}
+function saveProgress(videoId) {
+  if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+  const current = ytPlayer.getCurrentTime();
+  const duration = ytPlayer.getDuration();
+  if (!duration) return;
+  const pct = Math.min(100, Math.round((current / duration) * 100));
+  setVideoState(videoId, { pct, resumeAt: current });
+  updateProgressUI(videoId);
+}
+function markLessonComplete(videoId) {
+  const state = getVideoState(videoId);
+  if (state.completed) return;
+  setVideoState(videoId, { completed: true, pct: 100, resumeAt: 0 });
+  if (!STATE.todayVideos.includes(videoId)) STATE.todayVideos.push(videoId);
+  updateStreak();
+  markActivity();
+  addXP(50);
+  STATE.lastVideo = videoId;
+  saveState();
+  renderStreakPill();
+  checkAchievements();
+  updateProgressUI(videoId);
+  showToast('✓ Lektion abgeschlossen – +50 XP', 'success');
+  renderDashboard();
+  renderCourses();
+  renderPlayerPage();
+}
+function updateProgressUI(videoId) {
+  document.querySelectorAll(`[data-video-id='${videoId}']`).forEach(el => {
+    const state = getVideoState(videoId);
+    const progressFill = el.querySelector('.video-progress-fill');
+    const meta = el.querySelector('.video-meta');
+    if (progressFill) progressFill.style.width = `${state.pct}%`;
+    if (meta) meta.textContent = state.completed ? 'Fertig' : `${state.pct}% gesehen`;
+    if (state.completed) el.classList.add('completed');
+  });
+  const status = document.getElementById('modalStatus');
+  if (status && currentLessonId === videoId) status.textContent = `Fortschritt: ${getVideoState(videoId).pct}%`;
+}
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === `page-${name}`));
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'courses') renderCourses();
+  if (name === 'player') renderPlayerPage();
+  if (name === 'flashcards') renderFlashcards();
+  if (name === 'vocab') renderVocab();
+  if (name === 'resources') renderResources();
+}
+function openLesson(videoId, title) {
+  currentLessonId = videoId;
+  STATE.lastVideo = videoId;
+  STATE.lastLessonTitle = title;
+  saveState();
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalYtLink').href = `https://www.youtube.com/watch?v=${videoId}`;
+  document.getElementById('playerModal').classList.add('open');
+  loadLessonPlayer(videoId);
+  updateProgressUI(videoId);
+}
+function closeLessonModal() {
+  document.getElementById('playerModal').classList.remove('open');
+  if (ytPlayer) {
+    try { ytPlayer.destroy(); } catch (error) {}
+    ytPlayer = null;
+  }
+  clearInterval(progressTimer);
+}
+function setLessonProgress(percentage) {
+  if (!currentLessonId) return;
+  const state = getVideoState(currentLessonId);
+  setVideoState(currentLessonId, { pct: percentage, resumeAt: Math.floor((percentage / 100) * (ytPlayer?.getDuration() || 0)) });
+  updateProgressUI(currentLessonId);
+  showToast(`Fortschritt auf ${percentage}% gesetzt`, 'xp');
+}
+function initModalButtons() {
+  document.getElementById('modalClose').addEventListener('click', closeLessonModal);
+  document.getElementById('modalCompleteButton').addEventListener('click', () => {
+    if (!currentLessonId) return;
+    setVideoState(currentLessonId, { completed: true, pct: 100, resumeAt: 0 });
+    markLessonComplete(currentLessonId);
+  });
+  document.querySelectorAll('.modal-step').forEach(button => {
+    button.addEventListener('click', () => setLessonProgress(Number(button.dataset.pct)));
+  });
+}
+function init() {
+  loadState();
+  renderNav();
+  renderStreakPill();
+  renderDashboard();
+  initModalButtons();
+  const modal = document.getElementById('playerModal');
+  modal.addEventListener('click', event => { if (event.target === modal) closeLessonModal(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeLessonModal(); });
+}
+init();
+</script>
+</body>
+</html>
